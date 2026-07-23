@@ -3,11 +3,18 @@ main = "src/worker.ts"
 compatibility_date = "2024-11-01"
 compatibility_flags = ["nodejs_compat"]
 
-# Single-tenant fallback: uncomment to bake credentials into the deployment so
-# clients don't need to send X-Umami-* headers. For multi-tenant, leave unset and
-# have each client send X-Umami-Api-Url + X-Umami-Token (or username/password).
+# OAuth mode (native connector for claude.ai etc.):
+# Bind a KV namespace named OAUTH_KV to enable the OAuth 2.1 auth server. Create it:
+#   npx wrangler kv namespace create OAUTH_KV
+# then paste the returned id below and redeploy. Without this binding the worker
+# runs in header/env mode (X-Umami-* headers) instead.
+#
+# [[kv_namespaces]]
+# binding = "OAUTH_KV"
+# id = "<paste-kv-namespace-id-here>"
+
+# Single-tenant fallback (header/env mode only; ignored in OAuth mode):
 # [vars]
 # UMAMI_API_URL = "https://umami.example.com"
-# UMAMI_READONLY = "true"
 #
 # Secrets (never commit): wrangler secret put UMAMI_TOKEN

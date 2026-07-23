@@ -95,9 +95,26 @@ npm run dev:http &              # start HTTP host
 npx tsx scripts/http-smoke.ts   # real Streamable-HTTP client, creds via headers
 ```
 
+## Native connector (OAuth) — claude.ai etc.
+
+Clients like claude.ai's custom connector speak OAuth, not custom headers. Bind a KV namespace and the worker becomes an **OAuth 2.1 authorization server** (PKCE, dynamic client registration, RFC 8414/9728 discovery) — the same pattern as hevy-mcp. Add it as a remote connector by URL; no client id/secret needed (DCR).
+
+Flow: Claude opens the worker's `/authorize` page → user enters **Umami instance URL + username + password** → validated against that Umami → credentials stored **encrypted** in the KV-backed grant → Claude gets an OAuth token → `/mcp` calls resolve the grant per request. Multi-instance: every user/instance authorizes independently.
+
+Enable it:
+
+```bash
+npx wrangler kv namespace create OAUTH_KV     # prints an id
+# put the id into wrangler.toml under [[kv_namespaces]] binding="OAUTH_KV"
+npx wrangler deploy
+```
+
+With `OAUTH_KV` bound the worker runs in OAuth mode; without it, header/env mode. Connector URL to give the client: `https://<your-worker>/mcp`.
+
 ## Limitations / roadmap
 
-- **Auth is credential-passthrough, not a full OAuth2 provider.** Clients present Umami credentials (header or env). A hosted OAuth flow (browser authorize → session) is the natural next layer; the per-request `buildConfig`/`credentialsFromRequest` seam is where it plugs in.
+- Two auth paths: header/env (mcp-remote, Inspector) and OAuth (native connectors). OAuth requires the `OAUTH_KV` binding.
+- OAuth grants store the Umami username/password (encrypted) and log in per request rather than caching the bearer across requests — correctness over a minor efficiency win. A future optimization could cache the token in the grant.
 - HTTP runs in **stateless JSON mode** (`enableJsonResponse`, no session id) — no long-lived SSE/GET stream. Fine for request/response tool calls.
 
 ## Upstream sync

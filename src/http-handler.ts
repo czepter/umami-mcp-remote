@@ -1,4 +1,5 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import type { Config } from "../vendor/umami-mcp/src/config";
 import { buildServer } from "../vendor/umami-mcp/src/buildServer";
 import { buildConfig, ConfigError, type ConfigInput } from "./config";
 
@@ -33,9 +34,28 @@ function json(status: number, body: unknown): Response {
 }
 
 /**
- * Fetch-native MCP handler. Stateless: a fresh server + transport is built per
- * request from that request's credentials, so one deployment serves many Umami
- * instances/users in isolation. Runs on Node (via a bridge) and Cloudflare Workers.
+ * Serve one MCP request from an already-resolved Config. Stateless: a fresh
+ * server + transport is built per request, so sessions are isolated. Shared by
+ * the header/env path (below) and the OAuth path (src/worker-oauth.ts), which
+ * resolves the Config from an encrypted grant instead of headers.
+ */
+export async function serveMcp(request: Request, config: Config): Promise<Response> {
+	const server = buildServer(config);
+	const transport = new WebStandardStreamableHTTPServerTransport({
+		sessionIdGenerator: undefined, // stateless
+		enableJsonResponse: true,
+	});
+	await server.connect(transport);
+	const response = await transport.handleRequest(request);
+	// Best-effort cleanup once the response is dispatched.
+	request.signal?.addEventListener?.("abort", () => void server.close());
+	return response;
+}
+
+/**
+ * Fetch-native MCP handler for the header/env path (no OAuth). Credentials come
+ * from X-Umami-* request headers with deployment-env fallback. Runs on Node
+ * (via a bridge) and Cloudflare Workers.
  */
 export async function handleMcp(request: Request, env: EnvLike): Promise<Response> {
 	const url = new URL(request.url);
@@ -44,7 +64,7 @@ export async function handleMcp(request: Request, env: EnvLike): Promise<Respons
 
 	if (url.pathname !== "/mcp") return json(404, { error: "not found; use POST /mcp" });
 
-	let config;
+	let config: Config;
 	try {
 		config = buildConfig(credentialsFromRequest(request.headers, env));
 	} catch (error) {
@@ -57,14 +77,5 @@ export async function handleMcp(request: Request, env: EnvLike): Promise<Respons
 		throw error;
 	}
 
-	const server = buildServer(config);
-	const transport = new WebStandardStreamableHTTPServerTransport({
-		sessionIdGenerator: undefined, // stateless
-		enableJsonResponse: true,
-	});
-	await server.connect(transport);
-	const response = await transport.handleRequest(request);
-	// Best-effort cleanup once the response is dispatched.
-	request.signal?.addEventListener?.("abort", () => void server.close());
-	return response;
+	return serveMcp(request, config);
 }

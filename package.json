@@ -7,10 +7,24 @@
     "umami-mcp-remote": "dist/stdio.js",
     "umami-mcp-remote-http": "dist/http.js"
   },
-  "files": ["dist", "vendor", "NOTICE", "README.md"],
-  "engines": { "node": ">=20.0.0" },
+  "files": [
+    "dist",
+    "vendor",
+    "NOTICE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "license": "MIT",
-  "keywords": ["mcp", "umami", "analytics", "streamable-http", "remote", "model-context-protocol"],
+  "keywords": [
+    "mcp",
+    "umami",
+    "analytics",
+    "streamable-http",
+    "remote",
+    "model-context-protocol"
+  ],
   "scripts": {
     "dev:stdio": "tsx src/stdio.ts",
     "dev:http": "tsx src/http.ts",
@@ -20,6 +34,7 @@
     "start": "node dist/http.js"
   },
   "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^0.8.2",
     "@modelcontextprotocol/sdk": "^1.26.0",
     "zod": "^4.3.6"
   },
