@@ -3,15 +3,12 @@ main = "src/worker.ts"
 compatibility_date = "2024-11-01"
 compatibility_flags = ["nodejs_compat"]
 
-# OAuth mode (native connector for claude.ai etc.):
-# Bind a KV namespace named OAUTH_KV to enable the OAuth 2.1 auth server. Create it:
-#   npx wrangler kv namespace create OAUTH_KV
-# then paste the returned id below and redeploy. Without this binding the worker
-# runs in header/env mode (X-Umami-* headers) instead.
-#
-# [[kv_namespaces]]
-# binding = "OAUTH_KV"
-# id = "<paste-kv-namespace-id-here>"
+# OAuth mode (native connector for claude.ai etc.): OAUTH_KV is bound, so the
+# worker runs as an OAuth 2.1 auth server. Removing this binding reverts it to
+# header/env mode (X-Umami-* headers).
+[[kv_namespaces]]
+binding = "OAUTH_KV"
+id = "ec8508a0fe054cbdad6860a5b75d8ad7"
 
 # Single-tenant fallback (header/env mode only; ignored in OAuth mode):
 # [vars]
