@@ -1,0 +1,32 @@
+{
+  "name": "umami-mcp-remote",
+  "version": "0.1.0",
+  "description": "Remote-deployable (Streamable HTTP) MCP server for Umami Analytics. Wraps 0xtlt/umami-mcp's 62 tools with a multi-tenant HTTP transport, plus stdio parity.",
+  "type": "module",
+  "bin": {
+    "umami-mcp-remote": "dist/stdio.js",
+    "umami-mcp-remote-http": "dist/http.js"
+  },
+  "files": ["dist", "vendor", "NOTICE", "README.md"],
+  "engines": { "node": ">=20.0.0" },
+  "license": "MIT",
+  "keywords": ["mcp", "umami", "analytics", "streamable-http", "remote", "model-context-protocol"],
+  "scripts": {
+    "dev:stdio": "tsx src/stdio.ts",
+    "dev:http": "tsx src/http.ts",
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "inspect": "npx @modelcontextprotocol/inspector tsx src/stdio.ts",
+    "start": "node dist/http.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.26.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsup": "^8.3.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

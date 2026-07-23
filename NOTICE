@@ -1,0 +1,24 @@
+umami-mcp-remote
+================
+
+This project is a standalone fork/wrapper of:
+
+  umami-mcp
+  Copyright (c) Thomas Tastet (0xtlt)
+  https://github.com/0xtlt/umami-mcp
+  Licensed under the MIT License.
+
+The upstream source is vendored, unmodified, under vendor/umami-mcp/src/ at the
+commit recorded in vendor/umami-mcp/VENDOR_REV. All 64 tools, 3 resources, and 4
+prompts are provided by that upstream code.
+
+The only added file inside the vendored tree is vendor/umami-mcp/src/buildServer.ts,
+which extracts upstream's server-assembly (originally inline in src/index.ts main())
+into a config-parameterized factory so alternative transports can attach it.
+
+umami-mcp-remote adds a remote-deployable transport layer on top:
+  - Streamable HTTP (fetch-native), multi-tenant via per-request credential headers
+  - Node HTTP host and Cloudflare Worker entrypoints
+  - stdio entrypoint retaining parity with upstream
+
+See LICENSE (MIT) and vendor/umami-mcp/LICENSE.

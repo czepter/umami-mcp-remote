@@ -1,0 +1,13 @@
+name = "umami-mcp-remote"
+main = "src/worker.ts"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Single-tenant fallback: uncomment to bake credentials into the deployment so
+# clients don't need to send X-Umami-* headers. For multi-tenant, leave unset and
+# have each client send X-Umami-Api-Url + X-Umami-Token (or username/password).
+# [vars]
+# UMAMI_API_URL = "https://umami.example.com"
+# UMAMI_READONLY = "true"
+#
+# Secrets (never commit): wrangler secret put UMAMI_TOKEN
