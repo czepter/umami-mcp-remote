@@ -30,6 +30,34 @@ Supply credentials two ways:
 
 Headers override env. Endpoint: `POST /mcp`. Health: `GET /health`.
 
+## Multiple Umami instances (multi-tenant)
+
+One deployment serves any number of instances — there is nothing to configure server-side. Each request carries its own instance via headers, and the worker builds a fresh client+server per request, so sessions are isolated. To target N instances, add N client entries (via [`mcp-remote`](https://www.npmjs.com/package/mcp-remote), which forwards `--header` values), each with its own credentials:
+
+```json
+{
+  "mcpServers": {
+    "umami-a": {
+      "command": "npx",
+      "args": ["mcp-remote", "https://umami-mcp-remote.czpt.de/mcp",
+        "--header", "X-Umami-Api-Url:https://umami-a.example.com",
+        "--header", "X-Umami-Token:TOKEN_A"]
+    },
+    "umami-b": {
+      "command": "npx",
+      "args": ["mcp-remote", "https://umami-mcp-remote.czpt.de/mcp",
+        "--header", "X-Umami-Api-Url:https://umami-b.example.com",
+        "--header", "X-Umami-Username:admin",
+        "--header", "X-Umami-Password:PW_B"]
+    }
+  }
+}
+```
+
+Do **not** set `UMAMI_API_URL`/`UMAMI_TOKEN` as worker vars if you want pure per-request tenancy — those are only a single-tenant fallback (headers still override them, but leaving them unset keeps the deployment credential-free).
+
+> Header passthrough works with `mcp-remote`, MCP Inspector, and programmatic clients. Clients that speak only native remote MCP + OAuth (e.g. claude.ai's connector) can't send custom headers — those need an OAuth flow (see Limitations).
+
 ## Run
 
 ```bash
